@@ -46,3 +46,7 @@ python3 -m http.server 8000
 ## Бэкенд (Next.js + Supabase)
 
 В папке `backend/` — серверная часть: настоящий OTP на email, каталог, тарифы, лицензии, избранное, тикеты, рефералка, подарочные коды, админка на `/admin`. Запуск и настройка — в `backend/README.md`. Фронтенд работает и без него (демо-режим); включить серверный режим: `localStorage.bv_api = 'http://localhost:3000'` в консоли браузера и обновить страницу (`backend-sync.js` подхватит).
+
+## Автодеплой
+
+Каждый `git push` в ветку `main` автоматически деплоится на Vercel (проект `maike-xii/backend`, root directory `backend`). Прод: https://backend-beta-ten-61.vercel.app
