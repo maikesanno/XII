@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeatVault — студия битмейкера в одном окне</title>
+<meta name="description" content="BeatVault: плагины, драм-киты, сэмплы, MIDI, пресеты и AI-помощник. Та же механика — другой интерфейс.">
+<style>
+:root{
+  --paper:#F4F1EA; --ink:#141414; --card:#FFFFFF; --accent:#FF4D00; --violet:#6C3BFF;
+  --mint:#00B37E; --yellow:#FFC531; --line:2px solid #141414; --shadow:6px 6px 0 #141414;
+  --radius:18px; --muted:#6B675F;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+/* header */
+header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.5px;text-decoration:none}
+.logo-badge{background:var(--ink);color:#fff;padding:6px 10px;border-radius:10px;font-size:14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{text-decoration:none;font-weight:700;padding:8px 12px;border-radius:999px;border:2px solid transparent}
+nav a:hover{border-color:var(--ink);background:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:var(--line);background:var(--card);color:var(--ink);padding:10px 18px;border-radius:999px;font-weight:800;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.small{padding:7px 12px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* hero */
+.hero{padding:56px 0 28px}
+.kicker{display:inline-block;background:var(--yellow);border:var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px}
+h1{font-size:clamp(38px,6vw,68px);line-height:.95;letter-spacing:-2px;margin:16px 0 12px}
+h1 .hl{background:var(--accent);color:#fff;padding:0 10px;border-radius:12px;display:inline-block;transform:rotate(-1deg)}
+.lead{font-size:19px;max-width:640px;color:#333}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.stat{background:#fff;border:var(--line);border-radius:var(--radius);padding:14px 16px;min-width:150px;box-shadow:var(--shadow)}
+.stat b{font-size:26px;display:block}
+.stat span{color:var(--muted);font-size:13px;font-weight:700}
+.marquee{border-top:var(--line);border-bottom:var(--line);background:var(--ink);color:#fff;overflow:hidden;white-space:nowrap;padding:10px 0;font-weight:800}
+.marquee span{display:inline-block;padding:0 18px}
+/* sections */
+section{padding:44px 0}
+.sec-head{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.sec-num{background:var(--violet);color:#fff;border:var(--line);border-radius:10px;padding:4px 10px;font-weight:900}
+h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;margin:0}
+.sec-sub{color:var(--muted);max-width:640px;margin:6px 0 0}
+.card{background:var(--card);border:var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){.g3,.g2{grid-template-columns:1fr}}
+/* catalog */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tab{border:var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800}
+.tab.active{background:var(--ink);color:#fff}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:220px;border:var(--line);border-radius:999px;padding:12px 16px;background:#fff}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+@media(max-width:900px){.items{grid-template-columns:1fr}}
+.item{border:var(--line);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.item h3{margin:0;font-size:17px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:2px 8px;background:var(--paper)}
+.tag.hot{background:var(--accent);color:#fff}
+.meta{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.progress{height:10px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.progress i{display:block;height:100%;width:0;background:var(--mint)}
+/* punch */
+.punch{background:var(--ink);color:#fff;border-radius:24px;padding:22px;border:var(--line)}
+.punch .card{background:#1E1E1E;color:#fff;border-color:#fff;box-shadow:6px 6px 0 var(--accent)}
+.mod{border:2px solid #fff;border-radius:14px;padding:12px;margin:10px 0;background:#262626}
+.mod.off{opacity:.45}
+.mod input[type=range]{width:100%}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.preset{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:8px 12px;font-weight:800}
+.preset.active{background:var(--accent);border-color:var(--accent)}
+/* chat */
+.chat{height:320px;overflow:auto;border:var(--line);border-radius:16px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:82%;padding:10px 12px;border:2px solid var(--ink);border-radius:14px}
+.msg.user{align-self:flex-end;background:var(--yellow)}
+.msg.bot{align-self:flex-start;background:var(--paper)}
+/* pricing */
+.price{font-size:38px;font-weight:900;letter-spacing:-1px}
+.pop{outline:4px solid var(--accent);outline-offset:-4px}
+.badge{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:900}
+ul.check{padding-left:18px} ul.check li{margin:6px 0}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal.open{display:flex}
+.sheet{background:#fff;border:var(--line);border-radius:20px;box-shadow:8px 8px 0 var(--ink);max-width:560px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+.field{margin:10px 0} .field label{display:block;font-weight:800;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:var(--line);border-radius:12px;padding:10px 12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;z-index:200;display:none}
+.toast.show{display:block}
+footer{border-top:var(--line);padding:28px 0 40px;color:var(--muted)}
+details{border:var(--line);border-radius:14px;padding:12px 14px;background:#fff;margin:10px 0}
+summary{font-weight:800;cursor:pointer}
+.hidden{display:none!important}
+.pill{display:inline-flex;gap:6px;align-items:center;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top"><span class="logo-badge">BV</span> BeatVault</a>
+    <nav>
+      <a href="#catalog">Каталог</a><a href="#punch">Punch</a><a href="#bob">Боб AI</a>
+      <a href="#tools">AI-инструменты</a><a href="#pricing">Тарифы</a><a href="#referral">Рефералка</a><a href="#support">Поддержка</a>
+    </nav>
+    <span class="pill" id="planPill">Гость · Free</span>
+    <button class="btn small dark" id="authBtn" onclick="openModal('authModal')">Войти</button>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <span>ПЛАГИНЫ ✦ ДРАМ-КИТЫ ✦ СЭМПЛЫ ✦ MIDI ✦ ПРЕСЕТЫ ✦ ПРОЕКТЫ ✦ ТЕМЫ ✦ БАНКИ ✦ КОННЕКТЫ ✦ PUNCH ✦ БОБ AI ✦</span>
+  <span>ПЛАГИНЫ ✦ ДРАМ-КИТЫ ✦ СЭМПЛЫ ✦ MIDI ✦ ПРЕСЕТЫ ✦ ПРОЕКТЫ ✦ ТЕМЫ ✦ БАНКИ ✦ КОННЕКТЫ ✦ PUNCH ✦ БОБ AI ✦</span>
+</div>
+
+<main id="top" class="wrap">
+  <!-- HERO -->
+  <div class="hero">
+    <span class="kicker">Прототип · демо-данные · без платежей</span>
+    <h1>Студия битмейкера<br><span class="hl">в одном окне</span></h1>
+    <p class="lead">BeatVault повторяет механику FL Mafia, но с полностью другим интерфейсом: каталог из 9 разделов, установка в 1 клик, вокальный плагин Punch, AI-помощник Боб и утилиты. Это учебный прототип — название, дизайн и тексты свои.</p>
+    <div class="row">
+      <a class="btn primary" href="#catalog">Открыть каталог →</a>
+      <a class="btn" href="#punch">Потрогать Punch</a>
+      <a class="btn" href="#pricing">Смотреть тарифы</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="statItems">0</b><span>единиц в каталоге (демо)</span></div>
+      <div class="stat"><b id="statDownloads">0</b><span>скачиваний (этот браузер)</span></div>
+      <div class="stat"><b id="statCredits">0</b><span>AI-кредитов осталось</span></div>
+      <div class="stat"><b>9</b><span>разделов · 1 поиск</span></div>
+    </div>
+  </div>
+
+  <!-- CATALOG -->
+  <section id="catalog">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Каталог</h2></div>
+    <p class="sec-sub">Умный поиск по названию и тегам. Кнопка «Скачать» имитирует загрузку и авто-установку в DAW. «Прослушать» играет короткий синтезированный фрагмент через WebAudio (без файлов).</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="searchrow">
+      <input id="search" placeholder="Поиск: trap, 808, piano, vocal, dark…" oninput="renderItems()">
+      <select id="sort" onchange="renderItems()" style="border:var(--line);border-radius:999px;padding:12px 14px;background:#fff">
+        <option value="pop">Сначала популярные</option><option value="new">Сначала новые</option><option value="az">По алфавиту</option>
+      </select>
+      <label class="pill"><input type="checkbox" id="favOnly" onchange="renderItems()"> Только избранное</label>
+    </div>
+    <div class="items" id="items"></div>
+    <p class="meta" id="countLine"></p>
+  </section>
+
+  <!-- PUNCH -->
+  <section id="punch">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Punch — вокальная цепочка</h2></div>
+    <p class="sec-sub">Модули можно переставлять (↑↓), выключать и крутить. Пресеты меняют все ручки сразу. Это демо интерфейса плагина, звук не обрабатывается.</p>
+    <div class="punch">
+      <div class="row" style="justify-content:space-between">
+        <b>🎛️ PUNCH · vocal chain</b>
+        <span class="pill" style="background:var(--accent);color:#fff">Входит в подписку</span>
+      </div>
+      <p style="color:#ccc">Пресеты:</p>
+      <div class="presets" id="punchPresets"></div>
+      <div id="mods"></div>
+      <div class="row">
+        <button class="btn small" onclick="bypassAll()">Bypass всё</button>
+        <button class="btn small" onclick="resetPunch()">Сброс</button>
+        <span class="mono" id="chainText" style="color:#ccc;font-size:13px"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOB -->
+  <section id="bob">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Боб — AI-помощник</h2></div>
+    <p class="sec-sub">Демо-чат: отвечает по ключевым словам и ищет в каталоге. В боевом варианте сюда подключается LLM + поиск по каталогу.</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="chat" id="chat"></div>
+        <div class="row" style="margin-top:10px">
+          <input id="chatInput" placeholder="Спроси: найди trap 808…" style="flex:1;border:var(--line);border-radius:999px;padding:10px 14px" onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="btn small primary" onclick="sendChat()">Отправить</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" onclick="quickChat('найди драм кит trap')">Trap-кит</button>
+          <button class="btn small" onclick="quickChat('подбери MIDI piano')">MIDI piano</button>
+          <button class="btn small" onclick="quickChat('какой плагин для вокала')">Плагин вокала</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Что умеет Боб (демо)</h3>
+        <ul class="check">
+          <li>Ищет по каталогу и даёт 3 варианта с кнопкой «Скачать».</li>
+          <li>Подсказывает, какой раздел выбрать под задачу.</li>
+          <li>Объясняет разницу тарифов и AI-кредитов.</li>
+        </ul>
+        <p class="meta">Кредиты тратятся только на AI-инструменты ниже, чат — бесплатно в демо.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools">
+    <div class="sec-head"><span class="sec-num">04</span><h2>AI-инструменты</h2></div>
+    <p class="sec-sub">Каждый запуск списывает кредиты по тарифу (Free 0 — сначала выбери тариф). Прогресс и результат — симуляция.</p>
+    <div class="grid g3" id="toolsGrid"></div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Тарифы</h2></div>
+    <p class="sec-sub">Оплата отключена (демо). Выбор тарифа меняет лимиты лицензий и AI-кредитов. Годовой план — на 30% дешевле в пересчёте на месяц.</p>
+    <div class="row">
+      <button class="btn small" id="billM" onclick="setBilling('m')">Раз в месяц</button>
+      <button class="btn small" id="billY" onclick="setBilling('y')">Раз в год <span class="badge">−30%</span></button>
+      <span class="pill">Лицензий: <b id="licLeft">0</b> · Кредитов: <b id="credLeft">0</b></span>
+    </div>
+    <div class="grid g3" id="plans" style="margin-top:14px"></div>
+    <div class="card" style="margin-top:16px">
+      <b>Подарить / активировать по коду</b>
+      <div class="row" style="margin-top:8px">
+        <input id="giftCode" placeholder="Код, например VAULT2026" style="flex:1;border:var(--line);border-radius:999px;padding:10px 14px">
+        <button class="btn small dark" onclick="redeemGift()">Активировать</button>
+        <button class="btn small" onclick="document.getElementById('giftCode').value='VAULT2026'">Подставить демо-код</button>
+      </div>
+      <p class="meta">Демо-код VAULT2026 даёт +50 AI-кредитов. В боевом варианте коды хранятся на сервере и одноразовые.</p>
+    </div>
+  </section>
+
+  <!-- REFERRAL -->
+  <section id="referral">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Реферальная система</h2></div>
+    <p class="sec-sub">Ссылка, статистика и вывод — симуляция. В боевом варианте: сервер считает покупки приведённых и начисляет баланс.</p>
+    <div class="grid g3">
+      <div class="card"><b>Твоя ссылка</b><p class="mono" id="refLink" style="word-break:break-all"></p><button class="btn small" onclick="copyRef()">Копировать</button></div>
+      <div class="card"><b>Приглашено</b><p style="font-size:32px;font-weight:900;margin:6px 0" id="refCount">7</p><p class="meta">Покупок: 4 · Доход: 1 240 ₽ (демо)</p></div>
+      <div class="card"><b>Вывод средств</b><div class="row" style="margin-top:8px"><input id="payout" type="number" placeholder="Сумма ₽" style="flex:1;border:var(--line);border-radius:999px;padding:10px 14px"><button class="btn small primary" onclick="withdraw()">Вывести</button></div><p class="meta">Минимум 500 ₽ · методы: карта / СБП (демо).</p></div>
+    </div>
+  </section>
+
+  <!-- PROFILE / SUPPORT -->
+  <section id="support">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Профиль и поддержка</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="margin-top:0">Профиль (демо)</h3>
+        <p id="profileInfo">Вы гость. Войдите, чтобы увидеть подписку и сессии.</p>
+        <div class="row">
+          <button class="btn small" onclick="openModal('authModal')">Войти / Регистрация</button>
+          <button class="btn small" onclick="revokeOthers()">Отозвать чужие сессии</button>
+          <button class="btn small" onclick="deleteAccount()">Удалить аккаунт</button>
+        </div>
+        <p class="meta">Вход: почта + OTP (код 1234 в демо), кнопки Google/VK/Яндекс — заглушки. Десктоп-авторизация — через код в браузере (device flow).</p>
+        <h4>Генератор лицензий</h4>
+        <div class="row"><input id="licTrack" placeholder="Название трека" style="flex:1;border:var(--line);border-radius:999px;padding:10px 14px"><button class="btn small dark" onclick="genLicense()">Сгенерировать</button></div>
+        <pre id="licOut" class="mono" style="white-space:pre-wrap;background:var(--paper);border:var(--line);border-radius:12px;padding:12px;min-height:60px">Лицензия появится здесь.</pre>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Тикеты поддержки</h3>
+        <div class="field"><label>Тема</label><input id="ticketSubject" placeholder="Например: не ставится плагин"></div>
+        <div class="field"><label>Сообщение</label><textarea id="ticketText" rows="3" placeholder="Опишите проблему…"></textarea></div>
+        <button class="btn small primary" onclick="addTicket()">Создать тикет</button>
+        <div id="tickets" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>Частые вопросы</h2></div>
+    <details><summary>Это копия FL Mafia?</summary><p>Нет. Повторяется только механика (каталог, подписка, рефералка, AI). Название, дизайн, тексты и данные — свои. Для коммерческого запуска нужен свой контент и свои лицензии.</p></details>
+    <details><summary>Как работает авто-установка в DAW?</summary><p>В вебе — симуляция. В десктопе (Electron/Tauri) приложение пишет файлы в папки плагинов/китов DAW и распаковывает архивы. См. папку <span class="mono">desktop-electron/</span> в проекте.</p></details>
+    <details><summary>Откуда брать плагины и сэмплы?</summary><p>Три пути: свои записи, CC0-библиотеки, платформа авторов по заявкам (аналог Mafia Studio). Чужие файлы без лицензий использовать нельзя.</p></details>
+    <details><summary>Как отменить подписку?</summary><p>В демо — кнопкой в профиле (симуляция). В боевом варианте — в 1 клик в кабинете, без звонков, как у оригинала.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>BeatVault</b> · учебный прототип механики подписочного каталога для битмейкеров.<br>
+    Документы (демо): <a href="#" onclick="toast('Демо-ссылка');return false">Конфиденциальность</a> · <a href="#" onclick="toast('Демо-ссылка');return false">Оферта</a> · <a href="#" onclick="toast('Демо-ссылка');return false">Оплата и возвраты</a> · <a href="#" onclick="toast('Демо-ссылка');return false">Cookie</a>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Вход и регистрация</h3><button class="btn small" onclick="closeModal('authModal')">✕</button></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn small" onclick="socialLogin('Google')">Google</button>
+      <button class="btn small" onclick="socialLogin('VK')">VK ID</button>
+      <button class="btn small" onclick="socialLogin('Яндекс')">Яндекс ID</button>
+    </div>
+    <p class="meta">— или код на почту —</p>
+    <div class="field"><label>Почта</label><input id="email" placeholder="you@example.com"></div>
+    <button class="btn small dark" onclick="sendOtp()">Отправить код (демо: 1234)</button>
+    <div class="field"><label>Код из письма</label><input id="otp" placeholder="1234"></div>
+    <button class="btn small primary" onclick="verifyOtp()">Войти</button>
+    <p class="meta">Авторизуясь, вы принимаете оферту и политику конфиденциальности (демо).</p>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="itemModal">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0" id="itemTitle"></h3><button class="btn small" onclick="closeModal('itemModal')">✕</button></div>
+    <div id="itemBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- STATE ---------- */
+const LS='beatvault_v1';
+let S=JSON.parse(localStorage.getItem(LS)||'null')||{user:null,plan:'free',billing:'m',credits:0,licenses:0,downloads:0,favs:[],tickets:[],ref:7,licSeq:1000};
+function save(){localStorage.setItem(LS,JSON.stringify(S));syncTop();}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+/* ---------- DATA (demo) ---------- */
+const SECTIONS=[['plugins','Плагины'],['kits','Драм-киты'],['samples','Сэмплы'],['midi','MIDI'],['presets','Пресеты'],['projects','Проекты'],['themes','Темы'],['banks','Банки'],['connects','Коннекты']];
+const NAMES={
+ plugins:['Saturator X','Tape Warmth','Glue Comp','Air EQ','Vocal Rider','Bass Tuner','Stereo Widener','Limiter Pro','Chorus Vintage','Reverb Space'],
+ kits:['Trap Essentials','Boom Bap Kit','Drill Pack','LoFi Drums','Afro Percussion','Hardwave Kit','Jerk Drums','Soul Kit'],
+ samples:['Dark Piano Loops','Vocal Chops','808 One-Shots','Guitar Plucks','Synth Pads','Rain Ambience','Vinyl Crackle','Strings'],
+ midi:['Piano Chords','Trap Melodies','Drill Basses','LoFi Keys','Arp Patterns','Chord Progressions'],
+ presets:['Vocal Trap','Vocal Pop','Master Loud','Master Warm','Synth Lead','Bass Growl','Drums Punch','Guitar Clean'],
+ projects:['Beat Template','Mix Template','Vocal Chain Project','Mastering Project'],
+ themes:['Neon Studio','Paper Brutal','Midnight','Mono','Sunset'],
+ banks:['Sound Bank Vol.1','Sound Bank Vol.2','FX Bank'],
+ connects:['Artist Connect','Producer Connect','Label Connect']
+};
+const TAGS=['trap','dark','piano','vocal','808','lofi','drill','warm','loud','synth','bass','drums'];
+let ITEMS=[];
+SECTIONS.forEach(([key,label],si)=>{
+  (NAMES[key]||[]).forEach((n,i)=>{
+    ITEMS.push({id:key+'-'+i,sec:key,secLabel:label,title:n,tags:[TAGS[(si+i)%TAGS.length],TAGS[(si*2+i+1)%TAGS.length]],size:(2+((i*7)%40))+' MB',pop:100-i*7-si,hot:i<2,deps:key==='presets'?['Saturator X','Air EQ']:[]});
+  });
+});
+let activeSec='plugins';
+
+/* ---------- CATALOG ---------- */
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=SECTIONS.map(([k,l])=>`<button class="tab ${k===activeSec?'active':''}" onclick="setSec('${k}')">${l}</button>`).join('');
+}
+function setSec(k){activeSec=k;renderTabs();renderItems();}
+function renderItems(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const sort=document.getElementById('sort').value;
+  const favOnly=document.getElementById('favOnly').checked;
+  let list=ITEMS.filter(it=>it.sec===activeSec);
+  if(favOnly) list=list.filter(it=>S.favs.includes(it.id));
+  if(q) list=list.filter(it=>(it.title+' '+it.tags.join(' ')).toLowerCase().includes(q));
+  if(sort==='new') list.sort((a,b)=>b.id.localeCompare(a.id));
+  else if(sort==='az') list.sort((a,b)=>a.title.localeCompare(b.title));
+  else list.sort((a,b)=>b.pop-a.pop);
+  document.getElementById('items').innerHTML=list.map(it=>`
+    <div class="item">
+      <div class="row" style="justify-content:space-between"><span class="tag">${it.secLabel}</span>${it.hot?'<span class="tag hot">HOT</span>':''}</div>
+      <h3>${it.title}</h3>
+      <div class="meta">${it.tags.map(t=>'#'+t).join(' ')} · ${it.size}</div>
+      <div class="progress"><i id="p-${it.id}"></i></div>
+      <div class="row">
+        <button class="btn small primary" onclick="downloadItem('${it.id}')">Скачать</button>
+        <button class="btn small" onclick="previewItem('${it.id}')">▶ Слушать</button>
+        <button class="btn small" onclick="openItem('${it.id}')">Подробнее</button>
+        <button class="btn small" onclick="toggleFav('${it.id}')">${S.favs.includes(it.id)?'★':'☆'}</button>
+      </div>
+    </div>`).join('')||'<p class="meta">Ничего не нашлось. Попробуй другой запрос.</p>';
+  document.getElementById('countLine').textContent=`Показано ${list.length} из ${ITEMS.length} (демо).`;
+}
+function toggleFav(id){S.favs=S.favs.includes(id)?S.favs.filter(x=>x!==id):[...S.favs,id];save();renderItems();toast(S.favs.includes(id)?'Добавлено в избранное':'Убрано из избранного');}
+function downloadItem(id){
+  const bar=document.getElementById('p-'+id);let p=0;
+  const iv=setInterval(()=>{p+=20;if(bar)bar.style.width=p+'%';if(p>=100){clearInterval(iv);S.downloads++;save();toast('Скачано и установлено в DAW ✓ (симуляция)');setTimeout(()=>renderItems(),600);}},180);
+}
+let AC;function previewItem(id){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();}catch(e){toast('Аудио недоступно');return;}
+  const t=AC.currentTime;const notes=[110,165,220,165];
+  notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.15,t+i*.18);g.gain.exponentialRampToValueAtTime(.001,t+i*.18+.16);o.connect(g).connect(AC.destination);o.start(t+i*.18);o.stop(t+i*.18+.17);});
+  toast('Превью: '+id);
+}
+function openItem(id){
+  const it=ITEMS.find(x=>x.id===id);if(!it)return;
+  document.getElementById('itemTitle').textContent=it.title;
+  document.getElementById('itemBody').innerHTML=`
+    <p><span class="tag">${it.secLabel}</span> <span class="meta">${it.tags.map(t=>'#'+t).join(' ')} · ${it.size}</span></p>
+    <p>Демо-описание: ${it.title} — royalty-free, можно в коммерческих треках. ${it.deps.length?'Состоит из: '+it.deps.join(', ')+'.':' '}
+    ${it.sec==='presets'?'<br><b>A/B:</b> <button class="btn small" onclick="toast(\'До: сухой сигнал\')">До</button> <button class="btn small" onclick="toast(\'После: с пресетом\')">После</button>':''}</p>
+    <div class="row"><button class="btn small primary" onclick="downloadItem('${it.id}');closeModal('itemModal')">Скачать в 1 клик</button>
+    <button class="btn small" onclick="previewItem('${it.id}')">Слушать</button></div>`;
+  openModal('itemModal');
+}
+
+/* ---------- PUNCH ---------- */
+const MODS=[['Noise','Шумодав',40],['Tune','Автотюн',55],['Pitch','Питч+форманта',30],['EQ','Параметрик',50],['Comp','Компрессия',60],['Saturation','Тепло',45],['De-Esser','Сибилянты',50],['Doubler','Дубль',35],['Delay','Эхо',25],['Reverb','Ревер',40],['Stereo','Ширина',50],['Limiter','Лимитер',70]];
+let punchState=MODS.map(([n,d,v])=>({n,d,v,on:true}));
+const PUNCH_PRESETS={'OG Buda':[30,80,20,55,75,60,40,50,20,35,45,80],'Платина':[45,60,35,60,65,50,55,40,30,50,55,75],'С чистого листа':[50,50,50,50,50,50,50,50,50,50,50,50]};
+let punchPreset='OG Buda';
+function renderPunch(){
+  document.getElementById('punchPresets').innerHTML=Object.keys(PUNCH_PRESETS).map(p=>`<button class="preset ${p===punchPreset?'active':''}" onclick="setPunchPreset('${p}')">${p}</button>`).join('');
+  document.getElementById('mods').innerHTML=punchState.map((m,i)=>`
+    <div class="mod ${m.on?'':'off'}">
+      <div class="row" style="justify-content:space-between"><b>${i+1}. ${m.n}</b><span class="row">
+        <button class="btn small" onclick="moveMod(${i},-1)">↑</button><button class="btn small" onclick="moveMod(${i},1)">↓</button>
+        <button class="btn small" onclick="toggleMod(${i})">${m.on?'Вкл':'Выкл'}</button></span></div>
+      <div class="meta">${m.d} · <span id="mv-${i}">${m.v}</span></div>
+      <input type="range" min="0" max="100" value="${m.v}" oninput="setMod(${i},this.value)">
+    </div>`).join('');
+  document.getElementById('chainText').textContent='Цепочка: '+punchState.filter(m=>m.on).map(m=>m.n).join(' → ');
+}
+function setPunchPreset(p){punchPreset=p;punchState.forEach((m,i)=>{m.v=PUNCH_PRESETS[p][i];m.on=true;});renderPunch();toast('Пресет: '+p);}
+function moveMod(i,d){const j=i+d;if(j<0||j>=punchState.length)return;[punchState[i],punchState[j]]=[punchState[j],punchState[i]];renderPunch();}
+function toggleMod(i){punchState[i].on=!punchState[i].on;renderPunch();}
+function setMod(i,v){punchState[i].v=+v;document.getElementById('mv-'+i).textContent=v;}
+function bypassAll(){punchState.forEach(m=>m.on=false);renderPunch();toast('Bypass: все модули выключены');}
+function resetPunch(){punchState=MODS.map(([n,d,v])=>({n,d,v,on:true}));renderPunch();}
+
+/* ---------- BOB ---------- */
+function botReply(q){
+  q=q.toLowerCase();
+  const find=(sec,kw)=>ITEMS.filter(it=>it.sec===sec&&(it.title+' '+it.tags.join(' ')).toLowerCase().includes(kw)).slice(0,3);
+  if(q.includes('кит')||q.includes('драм')){const r=find('kits','trap').concat(find('kits','drill'));return 'Вот драм-киты под trap/drill: '+r.map(x=>x.title).join(', ')+'. Нажми «Скачать» в каталоге — поставятся в DAW сами.';}
+  if(q.includes('midi')||q.includes('пиан')||q.includes('piano')){const r=find('midi','piano');return 'MIDI piano: '+r.map(x=>x.title).join(', ')+'. Открой раздел MIDI в каталоге.';}
+  if(q.includes('вокал')||q.includes('плагин')){return 'Для вокала возьми Punch (раздел 02) + пресет «Vocal Trap». Из плагинов — Saturator X и Vocal Rider.';}
+  if(q.includes('тариф')||q.includes('кредит')){return 'Кредиты: Pro 100, Max 250, Ultra 600 в месяц. Тратятся на Suno, stem split, WAV→MIDI и BPM/Key. Лицензии: 5 / 20 / безлимит.';}
+  return 'Понял: «'+q+'». Могу найти звук (напиши жанр, например trap 808), подобрать MIDI или посоветовать плагин. Попробуй кнопки ниже.';
+}
+function addMsg(text,who){const c=document.getElementById('chat');c.innerHTML+=`<div class="msg ${who}">${text}</div>`;c.scrollTop=c.scrollHeight;}
+function sendChat(){const i=document.getElementById('chatInput');if(!i.value.trim())return;addMsg(i.value,'user');addMsg(botReply(i.value),'bot');i.value='';}
+function quickChat(t){document.getElementById('chatInput').value=t;sendChat();}
+
+/* ---------- TOOLS ---------- */
+const TOOLS=[['suno','Генерация музыки (Suno)','10 кредитов','Генерирую демо-трек…','Готово: demo_track.wav (симуляция)'],['stem','Разделение на дорожки','15 кредитов','Делю трек на вокал/барабаны/бас…','Готово: 3 дорожки (симуляция)'],['wavmidi','WAV → MIDI','5 кредитов','Конвертирую…','Готово: demo.mid (симуляция)'],['bpm','BPM & Key детектор','2 кредита','Анализирую…','Готово: 140 BPM · F# minor (симуляция)']];
+function renderTools(){
+  document.getElementById('toolsGrid').innerHTML=TOOLS.map(([id,t,cost,run,done])=>`
+    <div class="card"><b>${t}</b><p class="meta">${cost}</p><div class="progress"><i id="tp-${id}"></i></div>
+    <p class="meta" id="tt-${id}">Ожидает запуска.</p><button class="btn small dark" onclick="runTool('${id}','${run}','${done}')">Запустить</button></div>`).join('');
+}
+function runTool(id,run,done){
+  const cost={suno:10,stem:15,wavmidi:5,bpm:2}[id];
+  if(S.credits<cost){toast('Не хватает AI-кредитов. Выбери тариф.');return;}
+  S.credits-=cost;save();
+  document.getElementById('tt-'+id).textContent=run;const bar=document.getElementById('tp-'+id);let p=0;
+  const iv=setInterval(()=>{p+=25;bar.style.width=p+'%';if(p>=100){clearInterval(iv);document.getElementById('tt-'+id).textContent=done;toast(done);}},300);
+}
+
+/* ---------- PRICING ---------- */
+const PLANS=[
+ {id:'pro',name:'Pro',m:399,lic:5,cred:100,feats:['Приложение BeatVault 2.0','Punch','Безлимитные загрузки','Боб AI','5 лицензий','100 AI-кредитов','Все DAW']},
+ {id:'max',name:'Max',m:599,lic:20,cred:250,pop:true,feats:['Всё из Pro','20 лицензий','250 AI-кредитов','Безлимитный Splice-аналог','Чаты']},
+ {id:'ultra',name:'Ultra',m:899,lic:Infinity,cred:600,feats:['Всё из Max','Безлимитные лицензии','600 AI-кредитов','Бета-функции','Приоритетная поддержка']}
+];
+function setBilling(b){S.billing=b;save();renderPlans();}
+function renderPlans(){
+  document.getElementById('billM').className='btn small '+(S.billing==='m'?'dark':'');
+  document.getElementById('billY').className='btn small '+(S.billing==='y'?'dark':'');
+  document.getElementById('plans').innerHTML=PLANS.map(p=>{
+    const price=S.billing==='m'?p.m:Math.round(p.m*.7);
+    const lic=p.lic===Infinity?'Безлимит':p.lic;
+    return `<div class="card ${p.pop?'pop':''}">${p.pop?'<span class="badge">Популярно</span>':''}
+      <h3 style="margin:8px 0 0">${p.name}</h3><div class="price">${price} ₽ <span style="font-size:15px">/ месяц</span></div>
+      <p class="meta">${S.billing==='y'?'При оплате за год':'При оплате помесячно'}</p>
+      <ul class="check">${p.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <button class="btn ${S.plan===p.id?'dark':'primary'}" onclick="choosePlan('${p.id}')">${S.plan===p.id?'Текущий план ✓':'Выбрать '+p.name}</button></div>`;
+  }).join('');
+  document.getElementById('licLeft').textContent=S.licenses===Infinity?'∞':S.licenses;
+  document.getElementById('credLeft').textContent=S.credits;
+}
+function choosePlan(id){
+  const p=PLANS.find(x=>x.id===id);S.plan=id;S.licenses=p.lic;S.credits=p.cred;save();renderPlans();toast('Тариф '+p.name+' активирован (демо, без оплаты)');
+}
+function redeemGift(){
+  const c=document.getElementById('giftCode').value.trim().toUpperCase();
+  if(c==='VAULT2026'){S.credits+=50;save();renderPlans();toast('+50 AI-кредитов по коду');}
+  else toast('Код не найден (демо: VAULT2026)');
+}
+
+/* ---------- REFERRAL ---------- */
+function copyRef(){navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('refLink').textContent);toast('Ссылка скопирована');}
+function withdraw(){const v=+document.getElementById('payout').value;if(v<500){toast('Минимум 500 ₽');return;}toast('Заявка на вывод '+v+' ₽ создана (демо)');}
+
+/* ---------- AUTH / PROFILE ---------- */
+function socialLogin(p){S.user={name:p+' User',email:p.toLowerCase()+'@demo'};save();renderProfile();closeModal('authModal');toast('Вход через '+p+' (демо)');}
+function sendOtp(){toast('Код отправлен (демо: 1234)');}
+function verifyOtp(){
+  if(document.getElementById('otp').value!=='1234'){toast('Неверный код (демо: 1234)');return;}
+  const em=document.getElementById('email').value||'demo@beatvault';
+  S.user={name:em.split('@')[0],email:em};save();renderProfile();closeModal('authModal');toast('Добро пожаловать!');
+}
+function renderProfile(){
+  const u=S.user;
+  document.getElementById('authBtn').textContent=u?u.name:'Войти';
+  document.getElementById('planPill').textContent=u?('План: '+S.plan):'Гость · Free';
+  document.getElementById('profileInfo').innerHTML=u?`Привет, <b>${u.name}</b> (${u.email})<br>Тариф: <b>${S.plan}</b> · Лицензий: <b>${S.licenses===Infinity?'∞':S.licenses}</b> · Кредитов: <b>${S.credits}</b><br>Сессий: 2 (эта + десктоп).`:'Вы гость. Войдите, чтобы увидеть подписку и сессии.';
+  document.getElementById('refLink').textContent='https://beatvault.app/r/'+(u?u.name:'guest');
+  document.getElementById('refCount').textContent=S.ref;
+}
+function revokeOthers(){toast('Чужие сессии отозваны (демо)');}
+function deleteAccount(){if(confirm('Удалить аккаунт и данные? (демо)')){S.user=null;S.plan='free';S.credits=0;S.licenses=0;save();renderProfile();renderPlans();toast('Аккаунт удалён (демо)');}}
+function genLicense(){
+  const t=document.getElementById('licTrack').value||'Untitled';
+  if(S.licenses<=0){toast('Лицензии закончились. Выбери тариф.');return;}
+  if(S.licenses!==Infinity)S.licenses--;
+  S.licSeq++;save();renderPlans();
+  document.getElementById('licOut').textContent=`BEATVAULT LICENSE #${S.licSeq}\nТрек: ${t}\nЛицензиат: ${S.user?S.user.email:'guest'}\nТип: royalty-free, коммерческое использование разрешено.\nДата: ${new Date().toLocaleDateString('ru-RU')}\n(демо-текст, в боевом варианте — PDF с подписью)`;
+  toast('Лицензия сгенерирована');
+}
+
+/* ---------- SUPPORT ---------- */
+function renderTickets(){
+  document.getElementById('tickets').innerHTML=S.tickets.map((t,i)=>`
+    <div class="card" style="margin:8px 0;box-shadow:none"><b>${t.subject}</b> <span class="tag">${t.status}</span>
+    <p class="meta">${t.text}</p><div class="row"><button class="btn small" onclick="escalate(${i})">Эскалировать</button>
+    <button class="btn small" onclick="rateTicket(${i})">Оценить ★</button></div></div>`).join('')||'<p class="meta">Тикетов пока нет.</p>';
+}
+function addTicket(){
+  const s=document.getElementById('ticketSubject').value.trim(),t=document.getElementById('ticketText').value.trim();
+  if(!s||!t){toast('Заполни тему и сообщение');return;}
+  S.tickets.unshift({subject:s,text:t,status:'открыт'});save();renderTickets();toast('Тикет создан');
+}
+function escalate(i){S.tickets[i].status='эскалирован';save();renderTickets();toast('Эскалировано в приоритет');}
+function rateTicket(i){toast('Спасибо за оценку ★ (демо)');}
+
+/* ---------- TOP ---------- */
+function syncTop(){
+  document.getElementById('statItems').textContent=ITEMS.length;
+  document.getElementById('statDownloads').textContent=S.downloads;
+  document.getElementById('statCredits').textContent=S.credits;
+}
+
+/* ---------- INIT ---------- */
+renderTabs();renderItems();renderPunch();renderTools();renderPlans();renderTickets();renderProfile();syncTop();
+addMsg('Привет! Я Боб. Спроси про trap-кит, MIDI piano или плагин для вокала.','bot');
+</script>
+</body>
+</html>

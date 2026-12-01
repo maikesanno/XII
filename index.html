@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeatVault — студия битмейкера в одном окне</title>
+<meta name="description" content="BeatVault: плагины, драм-киты, сэмплы, MIDI, пресеты и AI-помощник. Та же механика — другой интерфейс.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="bg-noise"></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 0.8A9.2 9.2 0 0 1 12.9 9.3L16.9 15.4A9.2 9.2 0 1 1 10 0.8Z" fill="#fff" fill-opacity=".95"/></svg>
+      </span>
+      BeatVault
+    </a>
+    <nav>
+      <a href="#catalog">Каталог</a><a href="#punch">Punch</a><a href="#bob">Боб AI</a>
+      <a href="#tools">Инструменты</a><a href="#pricing">Тарифы</a><a href="#referral">Рефералка</a><a href="#support">Поддержка</a>
+    </nav>
+    <span class="pill" id="planPill"><span class="dot"></span>Гость</span>
+    <button class="btn small primary" id="authBtn" data-act="openModal" data-a="authModal">Войти</button>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><span><b>ПЛАГИНЫ</b> · ДРАМ-КИТЫ · <b>СЭМПЛЫ</b> · MIDI · <b>ПРЕСЕТЫ</b> · ПРОЕКТЫ · <b>БАНКИ</b> · ТЕМЫ · <b>КОННЕКТЫ</b> · PUNCH · <b>БОБ AI</b>&nbsp;&nbsp;✦&nbsp;&nbsp;</span><span><b>ПЛАГИНЫ</b> · ДРАМ-КИТЫ · <b>СЭМПЛЫ</b> · MIDI · <b>ПРЕСЕТЫ</b> · ПРОЕКТЫ · <b>БАНКИ</b> · ТЕМЫ · <b>КОННЕКТЫ</b> · PUNCH · <b>БОБ AI</b>&nbsp;&nbsp;✦&nbsp;&nbsp;</span></div>
+
+<main id="top" class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div>
+      <span class="kicker"><span class="dot"></span>Демо-прототип · без платежей</span>
+      <h1>Твой звук.<br><span class="grad-text">Одно окно.</span></h1>
+      <p class="lead">Плагины, драм-киты, сэмплы, MIDI и пресеты в один поиск — с установкой в DAW в один клик. Вокальная цепочка Punch и AI-помощник Боб внутри.</p>
+      <div class="hero-ctas">
+        <a class="btn primary" href="#catalog">Открыть каталог
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn ghost" href="#punch">Потрогать Punch</a>
+      </div>
+      <p class="mini-note">9 разделов каталога · авто-установка · royalty-free · все DAW</p>
+      <div class="stats">
+        <div class="stat"><b id="statItems">0</b><span>позиций в демо-каталоге</span></div>
+        <div class="stat"><b id="statDownloads">0</b><span>скачиваний в этом браузере</span></div>
+        <div class="stat"><b id="statCredits">0</b><span>AI-кредитов доступно</span></div>
+      </div>
+    </div>
+
+    <div class="appwindow" aria-hidden="true">
+      <div class="win-bar"><div class="win-dots"><i></i><i></i><i></i></div><span class="win-title">BeatVault 2.0 — каталог</span><span style="width:52px"></span></div>
+      <div class="win-body">
+        <div class="track active">
+          <div class="track-ic">🥁</div>
+          <div class="track-meta"><b>Trap Essentials Kit</b><span>Драм-кит · 142 удара · 38 MB</span></div>
+          <div class="eq"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="track">
+          <div class="track-ic">🎹</div>
+          <div class="track-meta"><b>Dark Piano Loops</b><span>Сэмплы · 24 лупа · 96 kHz</span></div>
+        </div>
+        <div class="track">
+          <div class="track-ic">🎚️</div>
+          <div class="track-meta"><b>Vocal Trap — пресет</b><span>Пресет · 6 плагинов · A/B</span></div>
+        </div>
+        <div class="track">
+          <div class="track-ic">🎛️</div>
+          <div class="track-meta"><b>Punch — вокальная цепочка</b><span>Плагин · 12 модулей · в подписке</span></div>
+        </div>
+        <div class="wave" id="wave"></div>
+      </div>
+      <div class="win-foot"><span>● Установлено в FL Studio</span><span>beatvault.app</span></div>
+    </div>
+  </div>
+
+  <!-- CATALOG -->
+  <section id="catalog">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Каталог</h2></div>
+    <p class="sec-sub">Умный поиск по названию и тегам. «Скачать» имитирует загрузку и авто-установку; «Слушать» играет короткое синтезированное превью через WebAudio.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6.2" stroke="#fff" stroke-width="1.7"/><path d="m14 14 4.2 4.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <input id="search" placeholder="Поиск: trap, 808, piano, vocal, dark…" autocomplete="off" data-oninput="renderItems">
+      </div>
+      <select id="sort" class="styled" data-onchange="renderItems">
+        <option value="pop">Сначала популярные</option><option value="new">Сначала новые</option><option value="az">По алфавиту</option>
+      </select>
+      <label class="check-fav"><input type="checkbox" id="favOnly" data-onchange="renderItems"> Избранное</label>
+    </div>
+    <div class="items" id="items"></div>
+    <p class="count-line" id="countLine"></p>
+  </section>
+
+  <!-- PUNCH -->
+  <section id="punch">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Punch</h2></div>
+    <p class="sec-sub">Цепочка из 12 модулей для вокала: переставляйте, выключайте, крутите. Пресеты меняют все ручки сразу. Демо интерфейса — звук не обрабатывается.</p>
+    <div class="punch-stage">
+      <div class="punch-top">
+        <div class="punch-brand"><div class="punch-logo">🎙️</div>PUNCH <span class="muted" style="font-weight:600;letter-spacing:0">vocal chain</span></div>
+        <span class="pill" style="border-color:rgba(255,138,61,.45);color:var(--orange-2)">Входит в подписку</span>
+      </div>
+      <div class="meta" style="margin-bottom:6px;color:#A79FB8">Артист-пресеты</div>
+      <div class="presets" id="punchPresets"></div>
+      <div id="mods"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn small ghost" data-act="bypassAll">Bypass всё</button>
+        <button class="btn small ghost" data-act="resetPunch">Сброс</button>
+      </div>
+      <div class="chain mono" id="chainText"></div>
+    </div>
+  </section>
+
+  <!-- BOB -->
+  <section id="bob">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Боб — AI-помощник</h2></div>
+    <p class="sec-sub">Отвечает по ключевым словам и ищет в каталоге. В боевом продукте сюда подключается LLM + retrieval по каталогу с списанием кредитов на сервере.</p>
+    <div class="grid g2">
+      <div class="card">
+        <div class="chat" id="chat"></div>
+        <div class="chat-input">
+          <input id="chatInput" placeholder="Например: найди trap 808…" >
+          <button class="btn small primary" data-act="sendChat">Отправить</button>
+        </div>
+        <div class="chips">
+          <button class="chip" data-act="quickChat" data-a="найди драм кит trap">Trap-кит</button>
+          <button class="chip" data-act="quickChat" data-a="подбери MIDI piano">MIDI piano</button>
+          <button class="chip" data-act="quickChat" data-a="какой плагин для вокала">Плагин вокала</button>
+          <button class="chip" data-act="quickChat" data-a="чем отличаются тарифы">Тарифы</button>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;justify-content:center">
+        <div class="track active" style="margin:0"><div class="track-ic">🤖</div><div class="track-meta"><b>Боб · всегда на связи</b><span>Поиск по 9 разделам за секунды</span></div></div>
+        <p style="margin:0;color:#C9C7D6">Находит звук, MIDI и плагин по описанию: «тёмный пианино-луп в 140», «вокал как у OG Buda», «808 под drill». Отдаёт конкретные позиции из каталога, а не абстрактный совет.</p>
+        <p class="meta" style="margin:0">В демо чат бесплатный. В боевом режиме кредиты списываются только на AI-инструменты ниже; сам поиск остаётся безлимитным.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools">
+    <div class="sec-head"><span class="sec-num">04</span><h2>AI-инструменты</h2></div>
+    <p class="sec-sub">Каждый запуск списывает кредиты по тарифу. Прогресс и результат — симуляция.</p>
+    <div class="grid g3" id="toolsGrid"></div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Тарифы</h2></div>
+    <p class="sec-sub">Оплата отключена. Выбор тарифа меняет лимиты лицензий и AI-кредитов до конца сессии браузера.</p>
+    <div class="bill-toggle" role="tablist">
+      <button id="billM" class="active" data-act="setBilling" data-a="m">Помесячно</button>
+      <button id="billY" data-act="setBilling" data-a="y">За год<span class="discount">−30%</span></button>
+    </div>
+    <div class="grid g3" id="plans"></div>
+    <div class="card gift-card">
+      <div style="font-size:26px">🎁</div>
+      <div style="flex:1;min-width:220px"><b>Подарочный код</b><div class="meta">Демо-код VAULT2026 активирует +50 AI-кредитов</div></div>
+      <input id="giftCode" placeholder="VAULT2026" autocomplete="off" spellcheck="false">
+      <button class="btn small primary" data-act="redeemGift">Активировать</button>
+    </div>
+  </section>
+
+  <!-- REFERRAL -->
+  <section id="referral">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Рефералка</h2></div>
+    <p class="sec-sub">Ссылка, статистика и вывод — симуляция. В боевом варианте сервер считает покупки приведённых и начисляет баланс.</p>
+    <div class="grid g3">
+      <div class="card"><div class="meta">Твоя ссылка</div><div class="ref-link mono" id="refLink"></div><button class="btn small ghost" data-act="copyRef">Копировать ссылку</button></div>
+      <div class="card"><div class="meta">Приглашено друзей</div><div class="big-num" id="refCount">7</div><p class="meta" style="margin:6px 0 0">4 покупки · 1 240 ₽ заработано (демо)</p></div>
+      <div class="card"><div class="meta">Вывод средств</div><div class="row" style="margin-top:6px"><input id="payout" type="number" min="0" placeholder="Сумма, ₽" style="flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text)"><button class="btn small primary" data-act="withdraw">Вывести</button></div><p class="meta" style="margin-top:10px">Минимум 500 ₽ · карта или СБП (демо)</p></div>
+    </div>
+  </section>
+
+  <!-- PROFILE & SUPPORT -->
+  <section id="support">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Профиль и поддержка</h2></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3 style="margin:0 0 6px;letter-spacing:-.01em">Профиль</h3>
+        <p id="profileInfo" class="muted">Вы гость. Войдите, чтобы увидеть подписку и сессии.</p>
+        <div class="row">
+          <button class="btn small ghost" data-act="openModal" data-a="authModal">Войти / регистрация</button>
+          <button class="btn small ghost" data-act="revokeOthers">Отозвать чужие сессии</button>
+          <button class="btn small ghost" data-act="deleteAccount">Удалить аккаунт</button>
+        </div>
+        <p class="meta" style="margin-top:12px">Вход: почта + OTP (код 1234). Google / VK / Яндекс — заглушки. Десктоп-приложение получает доступ через device-flow: код показывается на этом экране.</p>
+        <div class="field"><label>Генератор лицензий</label><div class="row"><input id="licTrack" placeholder="Название трека" style="flex:1;min-width:0"><button class="btn small primary" data-act="genLicense">Сгенерировать</button></div></div>
+        <pre class="pre mono" id="licOut">Лицензия появится здесь.</pre>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 6px;letter-spacing:-.01em">Поддержка</h3>
+        <div class="field"><label>Тема</label><input id="ticketSubject" placeholder="Например: не ставится плагин"></div>
+        <div class="field"><label>Сообщение</label><textarea id="ticketText" rows="3" placeholder="Опишите проблему…"></textarea></div>
+        <button class="btn small primary" data-act="addTicket">Создать тикет</button>
+        <div id="tickets" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>FAQ</h2></div>
+    <details class="faq"><summary>Это копия FL Mafia?</summary><p>Нет. Повторяется только механика (каталог, подписка, рефералка, AI). Название, дизайн, тексты и данные — свои. Для коммерческого запуска нужен свой контент и свои лицензии.</p></details>
+    <details class="faq"><summary>Как работает авто-установка в DAW?</summary><p>В вебе — симуляция. В десктопе (Electron/Tauri, папка <span class="mono">desktop-electron/</span>) приложение пишет файлы в папки плагинов и китов и распаковывает архивы само.</p></details>
+    <details class="faq"><summary>Откуда брать плагины и сэмплы?</summary><p>Свои записи, CC0-библиотеки или платформа авторов по заявкам (аналог Mafia Studio). Чужие файлы без лицензий использовать нельзя.</p></details>
+    <details class="faq"><summary>Как отменить подписку?</summary><p>В демо — кнопкой в профиле. В боевом варианте — в один клик в кабинете, без звонков.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row" style="justify-content:space-between;gap:20px">
+    <div><b style="color:var(--text)">BeatVault</b> · прототип механики подписочного каталога для битмейкеров</div>
+    <div><a href="#" data-act="toastDemo">Конфиденциальность</a> · <a href="#" data-act="toastDemo">Оферта</a> · <a href="#" data-act="toastDemo">Возвраты</a> · <a href="#" data-act="toastDemo">Cookie</a></div>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="Вход">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px"><h3>Вход</h3><button class="btn small ghost" data-act="closeModal" data-a="authModal" aria-label="Закрыть">✕</button></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn small ghost" data-act="socialLogin" data-a="Google">Google</button>
+      <button class="btn small ghost" data-act="socialLogin" data-a="VK">VK ID</button>
+      <button class="btn small ghost" data-act="socialLogin" data-a="Яндекс">Яндекс ID</button>
+    </div>
+    <div class="divider">или код на почту</div>
+    <div class="field"><label>Почта</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+    <button class="btn small ghost" data-act="sendOtp">Отправить код · демо: 1234</button>
+    <div class="field"><label>Код из письма</label><input id="otp" inputmode="numeric" placeholder="1234" autocomplete="one-time-code"></div>
+    <button class="btn primary" style="width:100%;justify-content:center" data-act="verifyOtp">Войти</button>
+    <p class="meta" style="margin:12px 0 0">Продолжая, вы принимаете оферту и политику конфиденциальности (демо).</p>
+  </div>
+</div>
+
+<!-- ITEM MODAL -->
+<div class="modal" id="itemModal" role="dialog" aria-modal="true" aria-label="Подробнее">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 id="itemTitle"></h3><button class="btn small ghost" data-act="closeModal" data-a="itemModal" aria-label="Закрыть">✕</button></div>
+    <div id="itemBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

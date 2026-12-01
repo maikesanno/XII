@@ -1,0 +1,12 @@
+# зависимости и сборка
+node_modules/
+.next/
+out/
+# секреты и локальное
+.env.local
+**/.env.local
+.vercel/
+**/.vercel/
+# прочее
+.DS_Store
+*.log

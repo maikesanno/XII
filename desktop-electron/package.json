@@ -1,0 +1,21 @@
+{
+  "name": "beatvault-desktop",
+  "version": "0.1.0",
+  "description": "BeatVault desktop wrapper (Electron) — та же механика, что в вебе, + авто-установка в DAW",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "app.beatvault",
+    "productName": "BeatVault",
+    "files": ["main.js", "preload.js", "../index.html"],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" }
+  }
+}
